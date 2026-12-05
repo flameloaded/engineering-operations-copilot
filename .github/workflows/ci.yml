@@ -1,0 +1,61 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Backend Quality Checks
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Install project dependencies
+        run: uv sync --locked --dev --python 3.13
+
+      - name: Verify dependency lockfile
+        run: uv lock --check
+
+      - name: Run Ruff linting
+        run: uv run --locked ruff check .
+
+      - name: Verify code formatting
+        run: uv run --locked ruff format --check .
+
+      - name: Run Mypy static type checking
+        run: uv run --locked mypy
+
+      - name: Run automated tests and coverage
+        run: >
+          uv run --locked python -m pytest
+          --cov=app
+          --cov-config=pyproject.toml
+          --cov-report=term-missing
