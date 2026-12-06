@@ -1,0 +1,27 @@
+name: engineering-operations-copilot-test
+
+services:
+  postgres-test:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: engops_test
+      POSTGRES_USER: engops_test
+      POSTGRES_PASSWORD: engops_test_password
+
+    ports:
+      - "127.0.0.1:5434:5432"
+
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U engops_test -d engops_test
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_test_data:
