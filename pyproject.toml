@@ -8,8 +8,11 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.17.1,<2",
     "fastapi>=0.165.1",
+    "psycopg[binary]>=3.2,<4",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.0,<2.1",
     "uvicorn[standard]>=0.55.0",
 ]
 
@@ -33,6 +36,7 @@ dev = [
 
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.13"
 files = ["app"]
 disallow_untyped_defs = true
@@ -45,11 +49,16 @@ no_implicit_optional = true
 show_error_codes = true
 pretty = true
 
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-ra --strict-markers --strict-config"
+
+markers = [
+    "integration: tests requiring a real PostgreSQL database",
+]
 
 [tool.coverage.run]
 branch = true
