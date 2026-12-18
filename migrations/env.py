@@ -5,8 +5,8 @@ from alembic import context
 from sqlalchemy import Connection, pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.db.base import Base
 from app.db.config import DatabaseSettings
+from app.db.model_registry import metadata
 
 config = context.config
 
@@ -20,7 +20,7 @@ if config.config_file_name is not None and config.attributes.get(
     )
 
 
-target_metadata = Base.metadata
+target_metadata = metadata
 
 
 def run_migrations_offline() -> None:

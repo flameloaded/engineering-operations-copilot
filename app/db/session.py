@@ -24,10 +24,10 @@ def build_session_factory(
     )
 
 
-async def get_database_session(
+def get_database_session_factory(
     request: Request,
-) -> AsyncIterator[AsyncSession]:
-    """Provide an independent database session for an API request."""
+) -> async_sessionmaker[AsyncSession]:
+    """Retrieve the application's configured database session factory."""
 
     session_factory: async_sessionmaker[AsyncSession] | None = getattr(
         request.app.state,
@@ -38,8 +38,24 @@ async def get_database_session(
     if session_factory is None:
         raise ServiceUnavailableError()
 
+    return session_factory
+
+
+async def get_database_session(
+    request: Request,
+) -> AsyncIterator[AsyncSession]:
+    """Provide an independent database session for an API request."""
+
+    session_factory = get_database_session_factory(request)
+
     async with session_factory() as session:
         yield session
+
+
+DatabaseSessionFactory = Annotated[
+    async_sessionmaker[AsyncSession],
+    Depends(get_database_session_factory),
+]
 
 
 DatabaseSession = Annotated[

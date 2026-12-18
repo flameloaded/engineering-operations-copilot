@@ -1,9 +1,24 @@
 import os
+from collections import OrderedDict
 
 import pytest
 from pydantic import SecretStr
 
 from app.db.config import DatabaseSettings
+from app.modules.auth import rate_limit as auth_rate_limit
+
+
+@pytest.fixture(autouse=True)
+def isolate_authentication_rate_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Give each integration test independent rate-limit state."""
+
+    monkeypatch.setattr(
+        auth_rate_limit,
+        "_attempts",
+        OrderedDict(),
+    )
 
 
 @pytest.fixture

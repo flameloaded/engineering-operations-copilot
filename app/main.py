@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.ai.conversations.router import router as conversation_router
+from app.ai.usage_router import router as ai_usage_router
 from app.api.routes.health import router as health_router
 from app.api.routes.readiness import router as readiness_router
 from app.core.config import Settings, get_settings
@@ -13,6 +15,17 @@ from app.db.config import DatabaseSettings
 from app.db.engine import build_database_engine
 from app.db.session import build_session_factory
 from app.middleware.request_tracking import RequestTrackingMiddleware
+from app.modules.audit.router import router as audit_router
+from app.modules.auth.router import router as auth_router
+from app.modules.github.router import router as github_router
+from app.modules.intelligence.router import router as intelligence_router
+from app.modules.permissions.router import router as permissions_router
+from app.modules.projects.router import router as projects_router
+from app.modules.roles.router import router as roles_router
+from app.modules.tasks.router import router as tasks_router
+from app.modules.teams.router import router as teams_router
+from app.modules.users.router import router as users_router
+from app.shared.constants import API_PREFIX
 
 
 @asynccontextmanager
@@ -106,6 +119,66 @@ def create_app(
 
     application.include_router(health_router)
     application.include_router(readiness_router)
+
+    application.include_router(
+        auth_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        users_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        teams_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        roles_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        permissions_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        audit_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        projects_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        tasks_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        github_router,
+        prefix=API_PREFIX,
+    )
+
+    application.include_router(
+        intelligence_router,
+        prefix=API_PREFIX,
+    )
+
+    # Register the persistent AI conversation endpoints.
+    application.include_router(
+        conversation_router,
+        prefix=API_PREFIX,
+    )
+    application.include_router(
+        ai_usage_router,
+        prefix=API_PREFIX,
+    )
 
     return application
 

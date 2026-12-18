@@ -9,6 +9,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.exceptions import AppError
 from app.core.logging import get_logger
 from app.schemas.responses import ErrorDetail, ErrorResponse
+from app.shared.constants import (
+    HTTP_CACHE_CONTROL_HEADER,
+    HTTP_CACHE_CONTROL_NO_STORE,
+)
 
 logger = get_logger("errors")
 
@@ -36,20 +40,24 @@ def build_error_response(
     message: str,
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
-    """Construct a consistent API error response."""
+    """Construct a consistent, non-cacheable API error response."""
 
     payload = ErrorResponse(
         error=ErrorDetail(
             code=code,
             message=message,
-        )
+        ),
     )
 
-    return JSONResponse(
+    response = JSONResponse(
         status_code=status_code,
         content=payload.model_dump(mode="json"),
         headers=headers,
     )
+
+    response.headers[HTTP_CACHE_CONTROL_HEADER] = HTTP_CACHE_CONTROL_NO_STORE
+
+    return response
 
 
 async def app_error_handler(

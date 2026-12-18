@@ -59,3 +59,15 @@ jobs:
           --cov=app
           --cov-config=pyproject.toml
           --cov-report=term-missing
+
+      - name: Start PostgreSQL integration database
+        run: docker compose -f compose.test.yaml up -d --wait
+
+      - name: Run PostgreSQL integration tests
+        env:
+          ENGOPS_RUN_DB_INTEGRATION: "1"
+        run: uv run --locked python -m pytest tests/integration -v
+
+      - name: Clean up integration database
+        if: always()
+        run: docker compose -f compose.test.yaml down -v
