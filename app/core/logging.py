@@ -16,6 +16,11 @@ ALLOWED_CONTEXT_FIELDS = (
     "status_code",
     "duration_ms",
     "error_type",
+    "ai_outcome",
+    "ai_model_name",
+    "ai_prompt_version",
+    "ai_input_tokens",
+    "ai_output_tokens",
 )
 
 
